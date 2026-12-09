@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Campus Management Portal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Crisp Academic Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        campus: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Smooth custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Subtle fade-in animation for tab transitions */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-800 overflow-x-hidden">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-sm transition-opacity" onclick="toggleMobileSidebar()"></div>
+
+    <div class="min-h-screen flex">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-slate-900 text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shadow-xl lg:shadow-none shrink-0">
+            <!-- Brand Header -->
+            <div class="p-6 flex items-center justify-between border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/30">
+                        <i class="fa-solid fa-graduation-cap text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-white font-bold text-lg leading-tight tracking-tight">SmartCampus</h1>
+                        <p class="text-xs text-slate-400 font-medium">Management Portal</p>
+                    </div>
+                </div>
+                <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-400 hover:text-white p-2 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+                <p class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Main Modules</p>
+                
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all bg-indigo-600 text-white shadow-md shadow-indigo-600/20">
+                    <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                    <span>Dashboard Overview</span>
+                </button>
+
+                <button onclick="switchTab('announcements')" data-tab="announcements" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-bullhorn w-5 text-center"></i>
+                        <span>Notice Board</span>
+                    </div>
+                    <span id="nav-badge-announcements" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+                </button>
+
+                <button onclick="switchTab('courses')" data-tab="courses" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-book-open w-5 text-center"></i>
+                        <span>Courses & Timetable</span>
+                    </div>
+                    <span id="nav-badge-courses" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+                </button>
+
+                <button onclick="switchTab('students')" data-tab="students" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-users w-5 text-center"></i>
+                        <span>Students & Attendance</span>
+                    </div>
+                    <span id="nav-badge-students" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+                </button>
+
+                <button onclick="switchTab('helpdesk')" data-tab="helpdesk" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-headset w-5 text-center"></i>
+                        <span>Campus Helpdesk</span>
+                    </div>
+                    <span id="nav-badge-tickets" class="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">0</span>
+                </button>
+
+                <button onclick="switchTab('lostfound')" data-tab="lostfound" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-magnifying-glass-location w-5 text-center"></i>
+                        <span>Lost &amp; Found Hub</span>
+                    </div>
+                    <span id="nav-badge-lostfound" class="text-xs px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">0</span>
+                </button>
+            </nav>
+
+            <!-- Sidebar Footer: Session Info -->
+            <div class="p-4 border-t border-slate-800 bg-slate-900/50">
+                <div class="bg-slate-800/80 rounded-xl p-3 border border-slate-700/50">
+                    <div class="flex items-center gap-2 text-xs text-slate-400 mb-1">
+                        <i class="fa-solid fa-shield-halved text-indigo-400"></i>
+                        <span class="font-medium text-slate-300">Active Session ID</span>
+                    </div>
+                    <p id="user-id-display" class="text-[11px] font-mono text-slate-400 break-all leading-relaxed">Authenticating...</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Top Header Bar -->
+            <header class="bg-white border-b border-slate-200 sticky top-0 z-20 px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                    <div>
+                        <h2 id="page-title" class="text-xl font-bold text-slate-900 tracking-tight">Dashboard Overview</h2>
+                        <p id="page-subtitle" class="text-xs sm:text-sm text-slate-500 hidden sm:block">Real-time campus metrics and recent activity</p>
+                    </div>
+                </div>
+
+                <!-- Right Controls: Sample Data & Live DB Status Badge -->
+                <div class="flex items-center gap-3">
+                    <button id="header-sample-btn" onclick="loadSampleData()" class="hidden items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs sm:text-sm font-semibold transition-colors border border-indigo-200">
+                        <i class="fa-solid fa-database"></i>
+                        <span class="hidden sm:inline">Load Sample Data</span>
+                        <span class="sm:hidden">Sample</span>
+                    </button>
+
+                    <!-- Live Backend Sync Status Badge -->
+                    <div id="sync-status-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold">
+                        <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                        <span id="sync-text">Connecting...</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Scrollable Content -->
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+
+                <!-- Empty Database Banner (Visible when all 4 collections are empty) -->
+                <div id="empty-db-banner" class="hidden mb-6 bg-gradient-to-r from-indigo-600 to-indigo-800 rounded-2xl p-6 text-white shadow-lg shadow-indigo-600/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-wand-magic-sparkles text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg">Welcome to Smart Campus Portal!</h3>
+                            <p class="text-indigo-100 text-sm mt-0.5">Your live cloud database is currently empty. Populate it with realistic students, courses, announcements, and helpdesk tickets in one click.</p>
+                        </div>
+                    </div>
+                    <button onclick="loadSampleData()" class="w-full sm:w-auto px-5 py-2.5 bg-white text-indigo-700 hover:bg-indigo-50 font-semibold text-sm rounded-xl shadow-sm transition-all shrink-0 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>Load Sample Data</span>
+                    </button>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- MODULE 1: DASHBOARD OVERVIEW               -->
+                <!-- ========================================== -->
+                <section id="tab-dashboard" class="tab-content fade-in space-y-6">
+                    <!-- Metric Cards Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-5">
+                        <!-- Total Students -->
+                        <div onclick="switchTab('students')" class="cursor-pointer bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-200 transition-all group">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                                    <i class="fa-solid fa-user-graduate text-xl"></i>
+                                </div>
+                                <span id="metric-attendance-rate" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">0% Present</span>
+                            </div>
+                            <p class="text-sm font-medium text-slate-500">Total Students</p>
+                            <h3 id="metric-students" class="text-3xl font-bold text-slate-900 mt-1">0</h3>
+                        </div>
+
+                        <!-- Active Courses -->
+                        <div onclick="switchTab('courses')" class="cursor-pointer bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-200 transition-all group">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:bg-sky-600 group-hover:text-white transition-colors">
+                                    <i class="fa-solid fa-book-open-reader text-xl"></i>
+                                </div>
+                                <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700">Active Term</span>
+                            </div>
+                            <p class="text-sm font-medium text-slate-500">Active Courses</p>
+                            <h3 id="metric-courses" class="text-3xl font-bold text-slate-900 mt-1">0</h3>
+                        </div>
+
+                        <!-- Announcements -->
+                        <div onclick="switchTab('announcements')" class="cursor-pointer bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-200 transition-all group">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center group-hover:bg-violet-600 group-hover:text-white transition-colors">
+                                    <i class="fa-solid fa-bullhorn text-xl"></i>
+                                </div>
+                                <span id="metric-urgent-count" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700">0 Urgent</span>
+                            </div>
+                            <p class="text-sm font-medium text-slate-500">Announcements</p>
+                            <h3 id="metric-announcements" class="text-3xl font-bold text-slate-900 mt-1">0</h3>
+                        </div>
+
+                        <!-- Open Helpdesk Tickets -->
+                        <div onclick="switchTab('helpdesk')" class="cursor-pointer bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-200 transition-all group">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:bg-amber-600 group-hover:text-white transition-colors">
+                                    <i class="fa-solid fa-screwdriver-wrench text-xl"></i>
+                                </div>
+                                <span id="metric-resolved-count" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 Resolved</span>
+                            </div>
+                            <p class="text-sm font-medium text-slate-500">Open Helpdesk Tickets</p>
+                            <h3 id="metric-open-tickets" class="text-3xl font-bold text-slate-900 mt-1">0</h3>
+                        </div>
+
+                        <!-- Lost & Found Metric Card -->
+                        <div onclick="switchTab('lostfound')" class="cursor-pointer bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-200 transition-all group">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center group-hover:bg-teal-600 group-hover:text-white transition-colors">
+                                    <i class="fa-solid fa-magnifying-glass-location text-xl"></i>
+                                </div>
+                                <span id="metric-lf-recovery-rate" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700">0% Recovered</span>
+                            </div>
+                            <p class="text-sm font-medium text-slate-500">Active Lost &amp; Found</p>
+                            <h3 id="metric-lf-active" class="text-3xl font-bold text-slate-900 mt-1">0</h3>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity & Quick Actions -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Recent Activity Feed -->
+                        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                                <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i>
+                                    <span>Recent Campus Activity</span>
+                                </h3>
+                                <span class="text-xs text-slate-400 font-medium">Live Feed</span>
+                            </div>
+                            <div id="recent-activity-list" class="divide-y divide-slate-100 max-h-[420px] overflow-y-auto">
+                                <div class="p-8 text-center text-slate-400 text-sm">
+                                    <i class="fa-solid fa-inbox text-3xl mb-2 text-slate-300"></i>
+                                    <p>No recent activity yet. Add records or load sample data.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions Panel -->
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-bold text-slate-900 mb-1">Quick Actions</h3>
+                                <p class="text-xs text-slate-500 mb-5">Jump directly to common campus tasks</p>
+                                <div class="space-y-3">
+                                    <button onclick="switchTab('announcements')" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50 transition-all text-left group">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-9 h-9 rounded-lg bg-violet-100 text-violet-600 flex items-center justify-center">
+                                                <i class="fa-solid fa-plus"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-sm font-semibold text-slate-800 group-hover:text-indigo-700">Post Announcement</p>
+                                                <p class="text-xs text-slate-500">Broadcast a notice to campus</p>
+                                            </div>
+                                        </div>
+                                        <i class="fa-solid fa-chevron-right text-slate-300 group-hover:text-indigo-500 text-xs"></i>
+                                    </button>
+
+                                    <button onclick="switchTab('students')" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50 transition-all text-left group">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                                                <i class="fa-solid fa-clipboard-user"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-sm font-semibold text-slate-800 group-hover:text-indigo-700">Mark Attendance</p>
+                                                <p class="text-xs text-slate-500">Toggle Present / Absent status</p>
+                                            </div>
+                                        </div>
+                                        <i class="fa-solid fa-chevron-right text-slate-300 group-hover:text-indigo-500 text-xs"></i>
+                                    </button>
+
+                                    <button onclick="switchTab('helpdesk')" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50 transition-all text-left group">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+                                                <i class="fa-solid fa-ticket"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-sm font-semibold text-slate-800 group-hover:text-indigo-700">Submit IT / Facility Ticket</p>
+                                                <p class="text-xs text-slate-500">Report maintenance issues</p>
+                                            </div>
+                                        </div>
+                                        <i class="fa-solid fa-chevron-right text-slate-300 group-hover:text-indigo-500 text-xs"></i>
+                                    </button>
+
+                                    <div class="grid grid-cols-2 gap-2.5 pt-1">
+                                        <button onclick="openLostFoundReport('Lost')" class="flex items-center justify-center gap-2 p-3 rounded-xl border border-rose-200 bg-rose-50/60 hover:bg-rose-100/70 text-rose-700 text-xs font-semibold transition-all">
+                                            <i class="fa-solid fa-circle-exclamation"></i>
+                                            <span>Report Lost</span>
+                                        </button>
+                                        <button onclick="openLostFoundReport('Found')" class="flex items-center justify-center gap-2 p-3 rounded-xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-100/70 text-emerald-700 text-xs font-semibold transition-all">
+                                            <i class="fa-solid fa-hand-holding-heart"></i>
+                                            <span>Report Found</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-6 pt-5 border-t border-slate-100">
+                                <div class="flex items-center justify-between text-xs text-slate-500">
+                                    <span>Database Engine</span>
+                                    <span class="font-semibold text-slate-700">Cloud Firestore (Real-Time)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- MODULE 2: ANNOUNCEMENTS / NOTICE BOARD     -->
+                <!-- ========================================== -->
+                <section id="tab-announcements" class="tab-content hidden fade-in space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Create Notice Form -->
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 h-fit">
+                            <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                <i class="fa-solid fa-pen-to-square text-indigo-600"></i>
+                                <span>Create Campus Notice</span>
+                            </h3>
+                            <form id="form-announcement" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Notice Title</label>
+                                    <input type="text" id="ann-title" required placeholder="e.g., Mid-Term Exam Schedule Released" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition-all">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Category</label>
+                                        <select id="ann-category" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm bg-white">
+                                            <option value="Academic">Academic</option>
+                                            <option value="Event">Event</option>
+                                            <option value="Urgent">Urgent</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Posted By</label>
+                                        <input type="text" id="ann-author" required placeholder="e.g., Dean's Office" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Details</label>
+                                    <textarea id="ann-content" rows="4" required placeholder="Write the full announcement details..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm resize-none"></textarea>
+                                </div>
+                                <button type="submit" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-sm shadow-indigo-600/20 transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                    <span>Publish Notice</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Notices List & Filter -->
+                        <div class="lg:col-span-2 space-y-4">
+                            <!-- Category Filter Pills -->
+                            <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-semibold text-slate-500 px-2">Filter:</span>
+                                <button onclick="filterAnnouncements('All')" data-filter="All" class="ann-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition-all">All</button>
+                                <button onclick="filterAnnouncements('Academic')" data-filter="Academic" class="ann-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Academic</button>
+                                <button onclick="filterAnnouncements('Event')" data-filter="Event" class="ann-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Event</button>
+                                <button onclick="filterAnnouncements('Urgent')" data-filter="Urgent" class="ann-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Urgent</button>
+                            </div>
+
+                            <!-- Announcements Container -->
+                            <div id="announcements-list" class="space-y-4">
+                                <!-- Rendered dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- MODULE 3: COURSES & TIMETABLE MANAGER      -->
+                <!-- ========================================== -->
+                <section id="tab-courses" class="tab-content hidden fade-in space-y-6">
+                    <!-- Add Course Form Card -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-plus text-indigo-600"></i>
+                            <span>Add New Course to Timetable</span>
+                        </h3>
+                        <form id="form-course" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Course Code</label>
+                                <input type="text" id="course-code" required placeholder="e.g., CS-301" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                            </div>
+                            <div class="lg:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Course Title</label>
+                                <input type="text" id="course-name" required placeholder="e.g., Data Structures & Algorithms" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Instructor</label>
+                                <input type="text" id="course-instructor" required placeholder="e.g., Dr. Alan Turing" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Room</label>
+                                <input type="text" id="course-room" required placeholder="e.g., Hall B-204" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                            </div>
+                            <div class="sm:col-span-2 lg:col-span-3">
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Schedule / Timetable</label>
+                                <input type="text" id="course-schedule" required placeholder="e.g., Mon, Wed, Fri • 10:00 AM - 11:30 AM" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                            </div>
+                            <div class="sm:col-span-2 lg:col-span-2 flex items-end">
+                                <button type="submit" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>Add Course</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Courses Grid -->
+                    <div id="courses-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- MODULE 4: STUDENT DIRECTORY & ATTENDANCE   -->
+                <!-- ========================================== -->
+                <section id="tab-students" class="tab-content hidden fade-in space-y-6">
+                    <!-- Add Student Form -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-user-plus text-indigo-600"></i>
+                            <span>Enroll New Student</span>
+                        </h3>
+                        <form id="form-student" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Full Name</label>
+                                <input type="text" id="student-name" required placeholder="e.g., Maya Patel" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Student ID</label>
+                                <input type="text" id="student-id" required placeholder="e.g., STU-2026-041" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Department</label>
+                                <input type="text" id="student-dept" required placeholder="e.g., Computer Science" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email</label>
+                                <input type="email" id="student-email" required placeholder="maya.p@campus.edu" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                            </div>
+                            <div class="flex items-end">
+                                <button type="submit" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>Add Student</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Search & Attendance Summary Bar -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="relative flex-1 max-w-md">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                                <input type="text" id="student-search" oninput="renderStudents()" placeholder="Search by student name, ID, or department..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                            </div>
+                            <div class="flex items-center gap-3 text-xs font-semibold">
+                                <span class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    Present: <span id="attendance-present-count">0</span>
+                                </span>
+                                <span class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">
+                                    Absent: <span id="attendance-absent-count">0</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Responsive Student Table -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                                        <th class="py-3.5 px-5 font-semibold">Student</th>
+                                        <th class="py-3.5 px-5 font-semibold">ID</th>
+                                        <th class="py-3.5 px-5 font-semibold">Department</th>
+                                        <th class="py-3.5 px-5 font-semibold text-center">Attendance Status</th>
+                                        <th class="py-3.5 px-5 font-semibold text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="students-table-body" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Rendered dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- MODULE 5: CAMPUS HELPDESK / MAINTENANCE    -->
+                <!-- ========================================== -->
+                <section id="tab-helpdesk" class="tab-content hidden fade-in space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Submit Ticket Form -->
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 h-fit">
+                            <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                <i class="fa-solid fa-life-ring text-indigo-600"></i>
+                                <span>Submit Support Ticket</span>
+                            </h3>
+                            <form id="form-ticket" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Room / Location</label>
+                                    <input type="text" id="ticket-room" required placeholder="e.g., Science Lab 3B" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Issue Category</label>
+                                    <select id="ticket-category" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm bg-white">
+                                        <option value="IT & Network">IT & Network</option>
+                                        <option value="Facility & Maintenance">Facility & Maintenance</option>
+                                        <option value="Electrical & AV">Electrical & AV</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Issue Description</label>
+                                    <textarea id="ticket-desc" rows="4" required placeholder="Describe the issue clearly..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm resize-none"></textarea>
+                                </div>
+                                <button type="submit" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                    <span>Submit Ticket</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Tickets List -->
+                        <div class="lg:col-span-2 space-y-4">
+                            <!-- Status Filter -->
+                            <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-semibold text-slate-500 px-2">Status:</span>
+                                <button onclick="filterTickets('All')" data-tfilter="All" class="ticket-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition-all">All</button>
+                                <button onclick="filterTickets('Open')" data-tfilter="Open" class="ticket-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Open</button>
+                                <button onclick="filterTickets('In Progress')" data-tfilter="In Progress" class="ticket-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">In Progress</button>
+                                <button onclick="filterTickets('Resolved')" data-tfilter="Resolved" class="ticket-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Resolved</button>
+                            </div>
+
+                            <div id="tickets-list" class="space-y-4">
+                                <!-- Rendered dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- MODULE 6: LOST & FOUND HUB                 -->
+                <!-- ========================================== -->
+                <section id="tab-lostfound" class="tab-content hidden fade-in space-y-6">
+                    <!-- Sub-Navigation Tabs -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-2 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button onclick="switchLFSubTab('browse')" data-lfsub="browse" class="lf-subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-grid-2"></i>
+                                <span>Browse Items</span>
+                            </button>
+                            <button onclick="switchLFSubTab('report')" data-lfsub="report" class="lf-subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-plus-circle"></i>
+                                <span>Report Item</span>
+                            </button>
+                            <button onclick="switchLFSubTab('requests')" data-lfsub="requests" class="lf-subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-envelope-open-text"></i>
+                                <span>Contact Requests</span>
+                                <span id="lf-badge-requests" class="px-1.5 py-0.5 rounded-full text-[10px] bg-indigo-100 text-indigo-700">0</span>
+                            </button>
+                            <button onclick="switchLFSubTab('admin')" data-lfsub="admin" class="lf-subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-user-shield"></i>
+                                <span>Admin Approval</span>
+                                <span id="lf-badge-pending" class="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-700">0</span>
+                            </button>
+                            <button onclick="switchLFSubTab('analytics')" data-lfsub="analytics" class="lf-subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-chart-column"></i>
+                                <span>Analytics</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- SUB-TAB 1: BROWSE ITEMS -->
+                    <div id="lf-sub-browse" class="lf-sub-content space-y-5">
+                        <!-- Search & Multi-Filter Bar -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+                            <div class="flex flex-col md:flex-row gap-3">
+                                <div class="relative flex-1">
+                                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                                    <input type="text" id="lf-search" oninput="renderLostFoundItems()" placeholder="Search by title, description, or Report ID (e.g. LF-2026-4821)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                                </div>
+                                <button onclick="resetLFFilters()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-2 shrink-0">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                    <span>Reset Filters</span>
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                                <select id="lf-filter-type" onchange="renderLostFoundItems()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white outline-none focus:border-indigo-500">
+                                    <option value="All">All Types</option>
+                                    <option value="Lost">Lost Items</option>
+                                    <option value="Found">Found Items</option>
+                                </select>
+                                <select id="lf-filter-status" onchange="renderLostFoundItems()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white outline-none focus:border-indigo-500">
+                                    <option value="All">All Statuses</option>
+                                    <option value="Open">Open</option>
+                                    <option value="Pending Approval">Pending Approval</option>
+                                    <option value="Recovered">Recovered</option>
+                                </select>
+                                <select id="lf-filter-category" onchange="renderLostFoundItems()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white outline-none focus:border-indigo-500">
+                                    <option value="All">All Categories</option>
+                                    <option value="Electronics">Electronics</option>
+                                    <option value="ID & Documents">ID &amp; Documents</option>
+                                    <option value="Keys">Keys</option>
+                                    <option value="Bags & Books">Bags &amp; Books</option>
+                                    <option value="Clothing">Clothing</option>
+                                    <option value="Accessories">Accessories</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                                <select id="lf-filter-location" onchange="renderLostFoundItems()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white outline-none focus:border-indigo-500">
+                                    <option value="All">All Locations</option>
+                                    <option value="Main Library">Main Library</option>
+                                    <option value="Engineering Block">Engineering Block</option>
+                                    <option value="Cafeteria">Cafeteria</option>
+                                    <option value="Sports Complex">Sports Complex</option>
+                                    <option value="Auditorium">Auditorium</option>
+                                    <option value="Hostel A/B">Hostel A/B</option>
+                                    <option value="Parking Lot">Parking Lot</option>
+                                </select>
+                                <input type="date" id="lf-filter-date" onchange="renderLostFoundItems()" title="Filter by Date" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white outline-none focus:border-indigo-500 col-span-2 sm:col-span-1">
+                            </div>
+                        </div>
+
+                        <!-- Items Card Grid -->
+                        <div id="lf-items-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- SUB-TAB 2: REPORT LOST / FOUND ITEM -->
+                    <div id="lf-sub-report" class="lf-sub-content hidden">
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 max-w-4xl mx-auto">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100 mb-6">
+                                <div>
+                                    <h3 class="font-bold text-lg text-slate-900">Report a Lost or Found Item</h3>
+                                    <p class="text-xs text-slate-500 mt-0.5">A unique Report ID is generated automatically. Your contact info stays private.</p>
+                                </div>
+                                <!-- Report Type Toggle -->
+                                <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 self-start">
+                                    <button type="button" id="btn-type-lost" onclick="setLFReportType('Lost')" class="px-4 py-2 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm transition-all">
+                                        <i class="fa-solid fa-circle-exclamation mr-1.5"></i>Lost Item
+                                    </button>
+                                    <button type="button" id="btn-type-found" onclick="setLFReportType('Found')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all">
+                                        <i class="fa-solid fa-hand-holding-heart mr-1.5"></i>Found Item
+                                    </button>
+                                </div>
+                            </div>
+
+                            <form id="form-lostfound" class="space-y-5">
+                                <input type="hidden" id="lf-type" value="Lost">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Item Title *</label>
+                                        <input type="text" id="lf-title" required placeholder="e.g., Silver MacBook Air 13-inch" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Category *</label>
+                                        <select id="lf-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm bg-white">
+                                            <option value="Electronics">Electronics</option>
+                                            <option value="ID & Documents">ID &amp; Documents</option>
+                                            <option value="Keys">Keys</option>
+                                            <option value="Bags & Books">Bags &amp; Books</option>
+                                            <option value="Clothing">Clothing</option>
+                                            <option value="Accessories">Accessories</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Date Lost / Found *</label>
+                                        <input type="date" id="lf-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Campus Location *</label>
+                                        <input list="campus-locations-list" id="lf-location" required placeholder="Select or type custom location..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                                        <datalist id="campus-locations-list">
+                                            <option value="Main Library">
+                                            <option value="Engineering Block">
+                                            <option value="Cafeteria">
+                                            <option value="Sports Complex">
+                                            <option value="Auditorium">
+                                            <option value="Hostel A/B">
+                                            <option value="Parking Lot">
+                                        </datalist>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Detailed Description *</label>
+                                    <textarea id="lf-description" rows="3" required placeholder="Include brand, color, stickers, or any identifying marks..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm resize-none"></textarea>
+                                </div>
+
+                                <!-- Photo Upload & URL Fallback -->
+                                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                                    <div class="flex items-center justify-between">
+                                        <label class="text-xs font-semibold text-slate-700 uppercase">Item Photo (Optional)</label>
+                                        <span class="text-[11px] text-slate-400">Auto-compressed for fast cloud storage</span>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                                        <div class="space-y-2.5">
+                                            <input type="file" id="lf-photo-file" accept="image/*" onchange="handleLFPhotoUpload(event)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                                            <input type="url" id="lf-photo-url" oninput="handleLFPhotoUrl(event)" placeholder="Or paste an image URL..." class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white outline-none focus:border-indigo-500">
+                                        </div>
+                                        <div class="flex items-center justify-center">
+                                            <div id="lf-photo-preview-box" class="w-full h-32 rounded-xl border-2 border-dashed border-slate-300 bg-white flex flex-col items-center justify-center text-slate-400 overflow-hidden relative">
+                                                <i class="fa-regular fa-image text-2xl mb-1"></i>
+                                                <span class="text-xs">Photo Preview</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Reporter Info (Private Contact) -->
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Reporter Name *</label>
+                                        <input type="text" id="lf-reporter-name" required placeholder="e.g., Rohan Verma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5 flex items-center justify-between">
+                                            <span>Private Contact Info *</span>
+                                            <span class="text-[10px] font-medium text-emerald-600 normal-case"><i class="fa-solid fa-lock mr-1"></i>Hidden from public</span>
+                                        </label>
+                                        <input type="text" id="lf-reporter-contact" required placeholder="Email or Phone (e.g., rohan@campus.edu / +91-98...)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                                    </div>
+                                </div>
+
+                                <div class="pt-2 flex justify-end">
+                                    <button type="submit" class="w-full sm:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-sm shadow-indigo-600/20 transition-all flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-paper-plane"></i>
+                                        <span>Submit Report</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- SUB-TAB 3: SECURE CONTACT REQUESTS -->
+                    <div id="lf-sub-requests" class="lf-sub-content hidden space-y-4">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Secure Contact Exchange</h3>
+                                <p class="text-xs text-slate-500">Approve verified requests to securely reveal contact details between finder and owner.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button onclick="filterLFRequests('All')" data-rfilter="All" class="lf-req-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">All</button>
+                                <button onclick="filterLFRequests('Pending')" data-rfilter="Pending" class="lf-req-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Pending</button>
+                                <button onclick="filterLFRequests('Approved')" data-rfilter="Approved" class="lf-req-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Approved</button>
+                                <button onclick="filterLFRequests('Declined')" data-rfilter="Declined" class="lf-req-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Declined</button>
+                            </div>
+                        </div>
+                        <div id="lf-requests-list" class="space-y-4">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- SUB-TAB 4: ADMIN APPROVAL QUEUE -->
+                    <div id="lf-sub-admin" class="lf-sub-content hidden space-y-5">
+                        <div class="bg-slate-900 text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-11 h-11 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 shrink-0">
+                                    <i class="fa-solid fa-user-shield text-lg"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-base">Campus Admin Approval Queue</h3>
+                                    <p class="text-xs text-slate-300 mt-0.5">Verify handover notes and linked contact requests before marking items as officially Recovered.</p>
+                                </div>
+                            </div>
+                            <label class="inline-flex items-center gap-2.5 cursor-pointer bg-slate-800 px-4 py-2 rounded-xl border border-slate-700 self-start sm:self-center">
+                                <input type="checkbox" id="admin-mode-toggle" checked onchange="renderAdminQueue()" class="w-4 h-4 accent-indigo-500 rounded cursor-pointer">
+                                <span class="text-xs font-semibold text-slate-200">Admin Mode Active</span>
+                            </label>
+                        </div>
+                        <div id="lf-admin-queue" class="space-y-4">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- SUB-TAB 5: LOST & FOUND ANALYTICS -->
+                    <div id="lf-sub-analytics" class="lf-sub-content hidden space-y-6">
+                        <!-- KPI Cards -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                                <p class="text-xs font-semibold text-slate-500 uppercase">Total Reports</p>
+                                <h3 id="kpi-total-reports" class="text-3xl font-bold text-slate-900 mt-1">0</h3>
+                                <p id="kpi-lost-found-split" class="text-xs text-slate-500 mt-2">0 Lost • 0 Found</p>
+                            </div>
+                            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                                <p class="text-xs font-semibold text-slate-500 uppercase">Recovery Rate</p>
+                                <h3 id="kpi-recovery-rate" class="text-3xl font-bold text-emerald-600 mt-1">0%</h3>
+                                <p id="kpi-recovered-count" class="text-xs text-slate-500 mt-2">0 items recovered</p>
+                            </div>
+                            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                                <p class="text-xs font-semibold text-slate-500 uppercase">Avg. Recovery Time</p>
+                                <h3 id="kpi-avg-recovery-time" class="text-3xl font-bold text-indigo-600 mt-1">--</h3>
+                                <p class="text-xs text-slate-500 mt-2">From report to admin approval</p>
+                            </div>
+                            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                                <p class="text-xs font-semibold text-slate-500 uppercase">Pending Approvals</p>
+                                <h3 id="kpi-pending-approvals" class="text-3xl font-bold text-amber-600 mt-1">0</h3>
+                                <p class="text-xs text-slate-500 mt-2">Awaiting admin verification</p>
+                            </div>
+                        </div>
+
+                        <!-- Charts Grid -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <!-- Status Breakdown -->
+                            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                                <h4 class="font-bold text-slate-900 text-sm mb-4 flex items-center gap-2">
+                                    <i class="fa-solid fa-chart-pie text-indigo-600"></i>
+                                    <span>Status Breakdown</span>
+                                </h4>
+                                <div id="chart-status-breakdown" class="space-y-4"></div>
+                            </div>
+
+                            <!-- Reports by Category -->
+                            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                                <h4 class="font-bold text-slate-900 text-sm mb-4 flex items-center gap-2">
+                                    <i class="fa-solid fa-layer-group text-indigo-600"></i>
+                                    <span>Reports by Category</span>
+                                </h4>
+                                <div id="chart-category-breakdown" class="space-y-3"></div>
+                            </div>
+
+                            <!-- Top Campus Locations -->
+                            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                                <h4 class="font-bold text-slate-900 text-sm mb-4 flex items-center gap-2">
+                                    <i class="fa-solid fa-location-dot text-indigo-600"></i>
+                                    <span>Top Campus Locations</span>
+                                </h4>
+                                <div id="chart-location-breakdown" class="space-y-3"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODALS FOR LOST & FOUND HUB                -->
+    <!-- ========================================== -->
+    <!-- 1. Item Details Modal -->
+    <div id="modal-item-details" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 fade-in">
+            <div id="modal-item-details-body"></div>
+        </div>
+    </div>
+
+    <!-- 2. Secure Contact Request Modal -->
+    <div id="modal-contact-request" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 p-6 fade-in">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <div>
+                    <h3 class="font-bold text-slate-900">Request Secure Contact</h3>
+                    <p id="cr-modal-subtitle" class="text-xs text-slate-500 mt-0.5"></p>
+                </div>
+                <button onclick="closeModal('modal-contact-request')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="form-contact-request" class="space-y-3.5">
+                <input type="hidden" id="cr-item-id">
+                <input type="hidden" id="cr-report-id">
+                <input type="hidden" id="cr-item-title">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Your Full Name *</label>
+                    <input type="text" id="cr-name" required placeholder="e.g., Ananya Singh" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Campus ID *</label>
+                    <input type="text" id="cr-campus-id" required placeholder="e.g., STU-2026-089" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Verification Details / Message *</label>
+                    <textarea id="cr-message" rows="3" required placeholder="Describe unique marks, contents, or proof of ownership/finding..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500 resize-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Your Contact Info (Email/Phone) *</label>
+                    <input type="text" id="cr-contact" required placeholder="ananya.s@campus.edu / +91-98..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-contact-request')" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm">Send Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Claim / Mark Recovered Modal -->
+    <div id="modal-mark-recovered" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 p-6 fade-in">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <div>
+                    <h3 class="font-bold text-slate-900">Submit Recovery for Approval</h3>
+                    <p id="mr-modal-subtitle" class="text-xs text-slate-500 mt-0.5"></p>
+                </div>
+                <button onclick="closeModal('modal-mark-recovered')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="form-mark-recovered" class="space-y-4">
+                <input type="hidden" id="mr-item-id">
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                    <i class="fa-solid fa-circle-info mr-1.5"></i>
+                    Status will change to <strong>Pending Approval</strong> until a Campus Admin verifies the handover.
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Handover / Recovery Note *</label>
+                    <textarea id="mr-note" rows="3" required placeholder="Who received the item? Where and how was it handed over?" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500 resize-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-mark-recovered')" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm">Submit for Approval</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Firebase & Application Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. GLOBAL STATE & CONFIGURATION
+        // ==========================================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'smart-campus-portal-default';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        // Local reactive state synced with Firestore
+        const state = {
+            announcements: [],
+            courses: [],
+            students: [],
+            tickets: [],
+            lost_found_items: [],
+            contact_requests: [],
+            activeTab: 'dashboard',
+            activeLFSubTab: 'browse',
+            announcementFilter: 'All',
+            ticketFilter: 'All',
+            lfRequestFilter: 'All',
+            lfUploadedPhotoDataUrl: '',
+            syncedCollections: 0
+        };
+// ... existing code ... -->
+        const tabMetadata = {
+            dashboard: { title: 'Dashboard Overview', subtitle: 'Real-time campus metrics and recent activity' },
+            announcements: { title: 'Notice Board', subtitle: 'Broadcast and manage campus-wide announcements' },
+            courses: { title: 'Courses & Timetable', subtitle: 'Manage active courses, instructors, rooms, and schedules' },
+            students: { title: 'Students & Attendance', subtitle: 'Search directory and track daily attendance in real time' },
+            helpdesk: { title: 'Campus Helpdesk', subtitle: 'Track and resolve IT and facility maintenance requests' },
+            lostfound: { title: 'Lost & Found Hub', subtitle: 'Report, search, verify, and track lost and found campus items' }
+        };
+// ... existing code ... -->
+        // ==========================================
+        // 4. RENDERING FUNCTIONS
+        // ==========================================
+        function updateEmptyBannerVisibility() {
+            const totalRecords = state.announcements.length + state.courses.length + state.students.length + state.tickets.length + state.lost_found_items.length;
+            const banner = document.getElementById('empty-db-banner');
+            const headerBtn = document.getElementById('header-sample-btn');
+            if (totalRecords === 0 && state.syncedCollections >= 6) {
+                banner.classList.remove('hidden');
+                headerBtn.classList.remove('hidden');
+                headerBtn.classList.add('flex');
+            } else {
+                banner.classList.add('hidden');
+                headerBtn.classList.add('hidden');
+                headerBtn.classList.remove('flex');
+            }
+        }
+
+        function renderDashboard() {
+            // Update Metrics
+            document.getElementById('metric-students').textContent = state.students.length;
+            document.getElementById('metric-courses').textContent = state.courses.length;
+            document.getElementById('metric-announcements').textContent = state.announcements.length;
+
+            const openTickets = state.tickets.filter(t => t.status !== 'Resolved').length;
+            const resolvedTickets = state.tickets.filter(t => t.status === 'Resolved').length;
+            document.getElementById('metric-open-tickets').textContent = openTickets;
+            document.getElementById('metric-resolved-count').textContent = `${resolvedTickets} Resolved`;
+
+            const presentCount = state.students.filter(s => s.status === 'Present').length;
+            const rate = state.students.length > 0 ? Math.round((presentCount / state.students.length) * 100) : 0;
+            document.getElementById('metric-attendance-rate').textContent = `${rate}% Present`;
+
+            const urgentCount = state.announcements.filter(a => a.category === 'Urgent').length;
+            document.getElementById('metric-urgent-count').textContent = `${urgentCount} Urgent`;
+
+            // Lost & Found Dashboard Metric
+            const totalLF = state.lost_found_items.length;
+            const recoveredLF = state.lost_found_items.filter(i => i.status === 'Recovered').length;
+            const activeLF = state.lost_found_items.filter(i => i.status !== 'Recovered').length;
+            const lfRate = totalLF > 0 ? Math.round((recoveredLF / totalLF) * 100) : 0;
+            document.getElementById('metric-lf-active').textContent = activeLF;
+            document.getElementById('metric-lf-recovery-rate').textContent = `${lfRate}% Recovered`;
+
+            // Update Sidebar Badges
+            document.getElementById('nav-badge-announcements').textContent = state.announcements.length;
+            document.getElementById('nav-badge-courses').textContent = state.courses.length;
+            document.getElementById('nav-badge-students').textContent = state.students.length;
+            document.getElementById('nav-badge-tickets').textContent = openTickets;
+            document.getElementById('nav-badge-lostfound').textContent = activeLF;
+
+            // Build Unified Recent Activity Feed
+            const activities = [
+                ...state.lost_found_items.map(i => ({
+                    type: 'Lost & Found',
+                    icon: i.type === 'Lost' ? 'fa-circle-exclamation text-rose-600 bg-rose-50' : 'fa-hand-holding-heart text-teal-600 bg-teal-50',
+                    title: `[${i.type}] ${i.title} (${i.reportId})`,
+                    subtitle: `${i.location} • ${i.status}`,
+                    createdAt: i.createdAt || 0,
+                    tab: 'lostfound'
+                })),
+                ...state.announcements.map(a => ({
+// ... existing code ... -->
+                    <p class="text-sm text-slate-700 leading-relaxed">${escapeHTML(t.description)}</p>
+                </div>
+            `).join('');
+        }
+
+        // ==========================================
+        // 4B. LOST & FOUND HUB FUNCTIONS
+        // ==========================================
+        function generateReportId() {
+            const year = new Date().getFullYear();
+            const rand = Math.floor(1000 + Math.random() * 9000);
+            return `LF-${year}-${rand}`;
+        }
+
+        window.copyReportId = function(reportId) {
+            const tempInput = document.createElement('input');
+            tempInput.value = reportId;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`Copied Report ID: ${reportId}`, 'info');
+        };
+
+        window.switchLFSubTab = function(subTab) {
+            state.activeLFSubTab = subTab;
+            document.querySelectorAll('.lf-sub-content').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`lf-sub-${subTab}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.lf-subtab-btn').forEach(btn => {
+                const isTarget = btn.getAttribute('data-lfsub') === subTab;
+                btn.className = isTarget
+                    ? 'lf-subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm transition-all flex items-center gap-2'
+                    : 'lf-subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all flex items-center gap-2';
+            });
+
+            if (subTab === 'analytics') renderLFAnalytics();
+            if (subTab === 'admin') renderAdminQueue();
+            if (subTab === 'requests') renderLFRequests();
+        };
+
+        window.openLostFoundReport = function(type) {
+            window.switchTab('lostfound');
+            window.switchLFSubTab('report');
+            window.setLFReportType(type);
+        };
+
+        window.setLFReportType = function(type) {
+            document.getElementById('lf-type').value = type;
+            const lostBtn = document.getElementById('btn-type-lost');
+            const foundBtn = document.getElementById('btn-type-found');
+            if (type === 'Lost') {
+                lostBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm transition-all';
+                foundBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all';
+            } else {
+                foundBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition-all';
+                lostBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all';
+            }
+        };
+
+        // Client-side image resize & compression to compact base64 Data URL
+        window.handleLFPhotoUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 560;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                    else if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const compressed = canvas.toDataURL('image/jpeg', 0.72);
+                    state.lfUploadedPhotoDataUrl = compressed;
+                    document.getElementById('lf-photo-url').value = '';
+                    updateLFPhotoPreview(compressed);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.handleLFPhotoUrl = function(event) {
+            const url = event.target.value.trim();
+            state.lfUploadedPhotoDataUrl = '';
+            updateLFPhotoPreview(url);
+        };
+
+        function updateLFPhotoPreview(src) {
+            const box = document.getElementById('lf-photo-preview-box');
+            if (!src) {
+                box.innerHTML = `<i class="fa-regular fa-image text-2xl mb-1"></i><span class="text-xs">Photo Preview</span>`;
+                return;
+            }
+            box.innerHTML = `<img src="${escapeHTML(src)}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=\\'text-xs text-rose-500\\'>Invalid image</span>'">`;
+        }
+
+        function getCategoryPlaceholder(category) {
+            const label = encodeURIComponent(category || 'Item');
+            return `https://placehold.co/600x400/e0e7ff/4338ca?text=${label}`;
+        }
+
+        window.resetLFFilters = function() {
+            document.getElementById('lf-search').value = '';
+            document.getElementById('lf-filter-type').value = 'All';
+            document.getElementById('lf-filter-status').value = 'All';
+            document.getElementById('lf-filter-category').value = 'All';
+            document.getElementById('lf-filter-location').value = 'All';
+            document.getElementById('lf-filter-date').value = '';
+            renderLostFoundItems();
+        };
+
+        window.renderLostFoundItems = function() {
+            const grid = document.getElementById('lf-items-grid');
+            if (!grid) return;
+
+            const q = (document.getElementById('lf-search')?.value || '').toLowerCase().trim();
+            const fType = document.getElementById('lf-filter-type')?.value || 'All';
+            const fStatus = document.getElementById('lf-filter-status')?.value || 'All';
+            const fCat = document.getElementById('lf-filter-category')?.value || 'All';
+            const fLoc = document.getElementById('lf-filter-location')?.value || 'All';
+            const fDate = document.getElementById('lf-filter-date')?.value || '';
+
+            // Update sub-tab badges
+            const pendingApprovals = state.lost_found_items.filter(i => i.status === 'Pending Approval').length;
+            const pendingReqs = state.contact_requests.filter(r => r.status === 'Pending').length;
+            document.getElementById('lf-badge-pending').textContent = pendingApprovals;
+            document.getElementById('lf-badge-requests').textContent = pendingReqs;
+
+            const filtered = state.lost_found_items.filter(item => {
+                if (fType !== 'All' && item.type !== fType) return false;
+                if (fStatus !== 'All' && item.status !== fStatus) return false;
+                if (fCat !== 'All' && item.category !== fCat) return false;
+                if (fLoc !== 'All' && !(item.location || '').toLowerCase().includes(fLoc.toLowerCase())) return false;
+                if (fDate && item.date !== fDate) return false;
+                if (q) {
+                    const match = (item.title || '').toLowerCase().includes(q) ||
+                                  (item.description || '').toLowerCase().includes(q) ||
+                                  (item.reportId || '').toLowerCase().includes(q);
+                    if (!match) return false;
+                }
+                return true;
+            }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-400">
+                        <i class="fa-solid fa-box-open text-3xl mb-3 text-slate-300"></i>
+                        <p class="text-sm font-medium text-slate-600">No lost or found items match your filters</p>
+                        <p class="text-xs mt-1">Try resetting filters or report a new item.</p>
+                    </div>`;
+                return;
+            }
+
+            const statusBadge = {
+                'Open': 'bg-sky-50 text-sky-700 border-sky-200',
+                'Pending Approval': 'bg-amber-50 text-amber-700 border-amber-200',
+                'Recovered': 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            };
+
+            grid.innerHTML = filtered.map(item => {
+                const imgSrc = item.photoUrl || getCategoryPlaceholder(item.category);
+                const typeClass = item.type === 'Lost'
+                    ? 'bg-rose-600 text-white'
+                    : 'bg-emerald-600 text-white';
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-200 transition-all overflow-hidden flex flex-col">
+                        <div class="relative h-44 bg-slate-100 overflow-hidden">
+                            <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(item.title)}" class="w-full h-full object-cover" onerror="this.src='${getCategoryPlaceholder(item.category)}'">
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-bold shadow-sm ${typeClass}">
+                                ${escapeHTML(item.type)}
+                            </span>
+                            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[11px] font-semibold border backdrop-blur-sm ${statusBadge[item.status] || statusBadge['Open']}">
+                                ${escapeHTML(item.status)}
+                            </span>
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <button onclick="copyReportId('${escapeHTML(item.reportId)}')" title="Click to copy Report ID" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 font-mono text-[11px] font-semibold transition-colors">
+                                        <span>${escapeHTML(item.reportId)}</span>
+                                        <i class="fa-regular fa-copy text-[10px]"></i>
+                                    </button>
+                                    <span class="text-[11px] text-slate-400 font-medium">${escapeHTML(item.date)}</span>
+                                </div>
+                                <h4 class="font-bold text-slate-900 text-sm sm:text-base line-clamp-1">${escapeHTML(item.title)}</h4>
+                                <p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHTML(item.description)}</p>
+                            </div>
+                            <div class="pt-3 border-t border-slate-100 space-y-2">
+                                <div class="flex items-center justify-between text-xs text-slate-500">
+                                    <span class="truncate"><i class="fa-solid fa-tag text-indigo-400 mr-1"></i>${escapeHTML(item.category)}</span>
+                                    <span class="truncate ml-2"><i class="fa-solid fa-location-dot text-sky-500 mr-1"></i>${escapeHTML(item.location)}</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-1.5 pt-1">
+                                    <button onclick="openItemDetails('${item.id}')" class="px-2 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition-colors">
+                                        Details
+                                    </button>
+                                    <button onclick="openContactRequestModal('${item.id}')" ${item.status === 'Recovered' ? 'disabled' : ''} class="px-2 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 disabled:opacity-40 text-[11px] font-semibold transition-colors">
+                                        Contact
+                                    </button>
+                                    <button onclick="openMarkRecoveredModal('${item.id}')" ${item.status !== 'Open' ? 'disabled' : ''} class="px-2 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 disabled:opacity-40 text-[11px] font-semibold transition-colors">
+                                        Recover
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        // Modals
+        window.closeModal = function(modalId) {
+            const el = document.getElementById(modalId);
+            if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+        };
+
+        function openModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
+        }
+
+        window.openItemDetails = function(itemId) {
+            const item = state.lost_found_items.find(i => i.id === itemId);
+            if (!item) return;
+            const imgSrc = item.photoUrl || getCategoryPlaceholder(item.category);
+            document.getElementById('modal-item-details-body').innerHTML = `
+                <div class="relative h-56 bg-slate-100">
+                    <img src="${escapeHTML(imgSrc)}" class="w-full h-full object-cover" onerror="this.src='${getCategoryPlaceholder(item.category)}'">
+                    <button onclick="closeModal('modal-item-details')" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-900/60 text-white hover:bg-slate-900 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <button onclick="copyReportId('${escapeHTML(item.reportId)}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-mono text-xs font-bold">
+                            <span>${escapeHTML(item.reportId)}</span>
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">${escapeHTML(item.type)} • ${escapeHTML(item.status)}</span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">${escapeHTML(item.title)}</h3>
+                        <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${escapeHTML(item.description)}</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                        <div><span class="text-slate-400 block">Category</span><strong class="text-slate-800">${escapeHTML(item.category)}</strong></div>
+                        <div><span class="text-slate-400 block">Location</span><strong class="text-slate-800">${escapeHTML(item.location)}</strong></div>
+                        <div><span class="text-slate-400 block">Date</span><strong class="text-slate-800">${escapeHTML(item.date)}</strong></div>
+                        <div><span class="text-slate-400 block">Reported By</span><strong class="text-slate-800">${escapeHTML(item.reporterName)}</strong></div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs text-indigo-800 flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Reporter's contact details are protected. Submit a Contact Request to connect securely.</span>
+                    </div>
+                    ${item.recoveryNote ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800"><strong>Handover Note:</strong> ${escapeHTML(item.recoveryNote)}</div>` : ''}
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button onclick="deleteRecord('lost_found_items', '${item.id}'); closeModal('modal-item-details');" class="px-3.5 py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-semibold">Delete</button>
+                        ${item.status === 'Open' ? `<button onclick="closeModal('modal-item-details'); openContactRequestModal('${item.id}');" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Request Contact</button>` : ''}
+                    </div>
+                </div>
+            `;
+            openModal('modal-item-details');
+        };
+
+        window.openContactRequestModal = function(itemId) {
+            const item = state.lost_found_items.find(i => i.id === itemId);
+            if (!item) return;
+            document.getElementById('cr-item-id').value = item.id;
+            document.getElementById('cr-report-id').value = item.reportId;
+            document.getElementById('cr-item-title').value = item.title;
+            document.getElementById('cr-modal-subtitle').textContent = `${item.reportId} • ${item.title}`;
+            openModal('modal-contact-request');
+        };
+
+        window.openMarkRecoveredModal = function(itemId) {
+            const item = state.lost_found_items.find(i => i.id === itemId);
+            if (!item) return;
+            document.getElementById('mr-item-id').value = item.id;
+            document.getElementById('mr-modal-subtitle').textContent = `${item.reportId} • ${item.title}`;
+            openModal('modal-mark-recovered');
+        };
+
+        // Contact Requests Sub-Tab
+        window.filterLFRequests = function(status) {
+            state.lfRequestFilter = status;
+            document.querySelectorAll('.lf-req-filter-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-rfilter') === status;
+                btn.className = isSelected
+                    ? 'lf-req-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white'
+                    : 'lf-req-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+            });
+            renderLFRequests();
+        };
+
+        window.renderLFRequests = function() {
+            const container = document.getElementById('lf-requests-list');
+            if (!container) return;
+
+            const filtered = state.contact_requests
+                .filter(r => state.lfRequestFilter === 'All' || r.status === state.lfRequestFilter)
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-400">
+                        <i class="fa-solid fa-envelope-open text-3xl mb-2 text-slate-300"></i>
+                        <p class="text-sm font-medium text-slate-600">No contact requests found</p>
+                    </div>`;
+                return;
+            }
+
+            const statusColors = {
+                'Pending': 'bg-amber-50 text-amber-700 border-amber-200',
+                'Approved': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'Declined': 'bg-rose-50 text-rose-700 border-rose-200'
+            };
+
+            container.innerHTML = filtered.map(req => {
+                const linkedItem = state.lost_found_items.find(i => i.id === req.itemId || i.reportId === req.reportId);
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-mono text-xs font-bold">${escapeHTML(req.reportId)}</span>
+                                <span class="font-bold text-slate-900 text-sm">${escapeHTML(req.itemTitle)}</span>
+                                <span class="text-xs text-slate-400">${formatTimeAgo(req.createdAt)}</span>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${statusColors[req.status] || statusColors['Pending']}">${escapeHTML(req.status)}</span>
+                        </div>
+                        <div class="text-xs text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-100 space-y-1">
+                            <p><strong>Requester:</strong> ${escapeHTML(req.requesterName)} (${escapeHTML(req.campusId)})</p>
+                            <p><strong>Verification Details:</strong> ${escapeHTML(req.message)}</p>
+                        </div>
+                        ${req.status === 'Approved' ? `
+                            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
+                                <p class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-lock-open text-emerald-600"></i>Protected Contact Exchange Unlocked</p>
+                                <p><strong>Requester Contact:</strong> ${escapeHTML(req.requesterContact)}</p>
+                                <p><strong>Reporter (${escapeHTML(linkedItem?.reporterName || 'Owner/Finder')}) Contact:</strong> ${escapeHTML(linkedItem?.reporterContact || 'Unavailable')}</p>
+                            </div>
+                        ` : ''}
+                        <div class="flex items-center justify-end gap-2 pt-1">
+                            ${req.status === 'Pending' ? `
+                                <button onclick="updateContactRequestStatus('${req.id}', 'Declined')" class="px-3.5 py-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold">Decline</button>
+                                <button onclick="updateContactRequestStatus('${req.id}', 'Approved')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm">Approve &amp; Share Contact</button>
+                            ` : ''}
+                            <button onclick="deleteRecord('contact_requests', '${req.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        // Admin Approval Queue Sub-Tab
+        window.renderAdminQueue = function() {
+            const container = document.getElementById('lf-admin-queue');
+            if (!container) return;
+            const isAdmin = document.getElementById('admin-mode-toggle')?.checked;
+
+            const pendingItems = state.lost_found_items
+                .filter(i => i.status === 'Pending Approval')
+                .sort((a, b) => (b.recoveryRequestedAt || b.createdAt || 0) - (a.recoveryRequestedAt || a.createdAt || 0));
+
+            if (pendingItems.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-400">
+                        <i class="fa-solid fa-circle-check text-3xl mb-2 text-emerald-400"></i>
+                        <p class="text-sm font-medium text-slate-600">All caught up! No recoveries pending admin approval.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = pendingItems.map(item => {
+                const linkedReqs = state.contact_requests.filter(r => r.itemId === item.id || r.reportId === item.reportId);
+                return `
+                    <div class="bg-white rounded-2xl border border-amber-200 p-5 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 font-mono text-xs font-bold">${escapeHTML(item.reportId)}</span>
+                                <h4 class="font-bold text-slate-900 text-sm sm:text-base">${escapeHTML(item.title)}</h4>
+                            </div>
+                            <span class="text-xs text-slate-500">${escapeHTML(item.location)} • ${escapeHTML(item.date)}</span>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-amber-900">
+                            <strong>Handover Note:</strong> ${escapeHTML(item.recoveryNote || 'No note provided.')}
+                        </div>
+                        <div class="text-xs text-slate-500">
+                            <strong>Linked Contact Requests:</strong> ${linkedReqs.length} (${linkedReqs.filter(r => r.status === 'Approved').length} Approved)
+                        </div>
+                        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                            <button onclick="adminReviewRecovery('${item.id}', 'Open')" ${!isAdmin ? 'disabled' : ''} class="px-4 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 disabled:opacity-40 text-xs font-semibold">
+                                Reject / Reopen
+                            </button>
+                            <button onclick="adminReviewRecovery('${item.id}', 'Recovered')" ${!isAdmin ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-40 text-xs font-semibold shadow-sm">
+                                <i class="fa-solid fa-check-double mr-1.5"></i>Approve Recovery
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        // Analytics Sub-Tab
+        window.renderLFAnalytics = function() {
+            const items = state.lost_found_items;
+            const total = items.length;
+            const lostCount = items.filter(i => i.type === 'Lost').length;
+            const foundCount = items.filter(i => i.type === 'Found').length;
+            const openCount = items.filter(i => i.status === 'Open').length;
+            const pendingCount = items.filter(i => i.status === 'Pending Approval').length;
+            const recoveredItems = items.filter(i => i.status === 'Recovered');
+            const recoveredCount = recoveredItems.length;
+            const recoveryRate = total > 0 ? Math.round((recoveredCount / total) * 100) : 0;
+
+            // Average Recovery Time calculation
+            let avgTimeText = '--';
+            const validDurations = recoveredItems
+                .map(i => {
+                    const start = i.createdAt || (i.date ? new Date(i.date).getTime() : 0);
+                    const end = i.recoveredAt ? new Date(i.recoveredAt).getTime() : 0;
+                    return (end > start && start > 0) ? (end - start) : null;
+                })
+                .filter(d => d !== null);
+
+            if (validDurations.length > 0) {
+                const avgMs = validDurations.reduce((a, b) => a + b, 0) / validDurations.length;
+                const avgHours = avgMs / (1000 * 60 * 60);
+                avgTimeText = avgHours >= 24 ? `${(avgHours / 24).toFixed(1)} days` : `${avgHours.toFixed(1)} hrs`;
+            }
+
+            document.getElementById('kpi-total-reports').textContent = total;
+            document.getElementById('kpi-lost-found-split').textContent = `${lostCount} Lost • ${foundCount} Found`;
+            document.getElementById('kpi-recovery-rate').textContent = `${recoveryRate}%`;
+            document.getElementById('kpi-recovered-count').textContent = `${recoveredCount} of ${total} items recovered`;
+            document.getElementById('kpi-avg-recovery-time').textContent = avgTimeText;
+            document.getElementById('kpi-pending-approvals').textContent = pendingCount;
+
+            // Render Bar Chart helper
+            const renderBars = (containerId, rows) => {
+                const el = document.getElementById(containerId);
+                if (!el) return;
+                if (rows.length === 0) {
+                    el.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No data available yet.</p>`;
+                    return;
+                }
+                const maxVal = Math.max(...rows.map(r => r.count), 1);
+                el.innerHTML = rows.map(r => {
+                    const pct = Math.round((r.count / maxVal) * 100);
+                    return `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-medium text-slate-700 truncate pr-2">${escapeHTML(r.label)}</span>
+                                <span class="font-bold text-slate-900 shrink-0">${r.count}</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full ${r.color || 'bg-indigo-600'} transition-all duration-500" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            };
+
+            // 1. Status Breakdown
+            renderBars('chart-status-breakdown', [
+                { label: 'Open', count: openCount, color: 'bg-sky-500' },
+                { label: 'Pending Approval', count: pendingCount, color: 'bg-amber-500' },
+                { label: 'Recovered', count: recoveredCount, color: 'bg-emerald-500' }
+            ]);
+
+            // 2. Category Breakdown
+            const catMap = {};
+            items.forEach(i => { catMap[i.category] = (catMap[i.category] || 0) + 1; });
+            const catRows = Object.entries(catMap)
+                .map(([label, count]) => ({ label, count, color: 'bg-indigo-600' }))
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 6);
+            renderBars('chart-category-breakdown', catRows);
+
+            // 3. Top Locations
+            const locMap = {};
+            items.forEach(i => { locMap[i.location] = (locMap[i.location] || 0) + 1; });
+            const locRows = Object.entries(locMap)
+                .map(([label, count]) => ({ label, count, color: 'bg-teal-500' }))
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 6);
+            renderBars('chart-location-breakdown', locRows);
+        };
+
+        // ==========================================
+        // 5. FIRESTORE CRUD OPERATIONS
+        // ==========================================
+        window.deleteRecord = async function(colName, docId) {
+            if (!currentUser || !db) return;
+            try {
+                await deleteDoc(getPublicDoc(colName, docId));
+                showToast('Record deleted from database.');
+            } catch (err) {
+                console.error('Delete error:', err);
+                showToast('Failed to delete record.', 'error');
+            }
+        };
+
+        window.toggleAttendance = async function(studentDocId, newStatus) {
+            if (!currentUser || !db) return;
+            try {
+                await updateDoc(getPublicDoc('students', studentDocId), { status: newStatus });
+                showToast(`Attendance marked as ${newStatus}.`, 'info');
+            } catch (err) {
+                console.error('Attendance update error:', err);
+                showToast('Failed to update attendance.', 'error');
+            }
+        };
+
+        window.updateTicketStatus = async function(ticketDocId, newStatus) {
+            if (!currentUser || !db) return;
+            try {
+                await updateDoc(getPublicDoc('tickets', ticketDocId), { status: newStatus });
+                showToast(`Ticket status updated to ${newStatus}.`, 'info');
+            } catch (err) {
+                console.error('Ticket update error:', err);
+                showToast('Failed to update ticket status.', 'error');
+            }
+        };
+
+        window.updateContactRequestStatus = async function(reqId, newStatus) {
+            if (!currentUser || !db) return;
+            try {
+                await updateDoc(getPublicDoc('contact_requests', reqId), { status: newStatus });
+                showToast(`Contact request ${newStatus.toLowerCase()}.`, newStatus === 'Approved' ? 'success' : 'info');
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to update contact request.', 'error');
+            }
+        };
+
+        window.adminReviewRecovery = async function(itemId, newStatus) {
+            if (!currentUser || !db) return;
+            try {
+                const payload = newStatus === 'Recovered'
+                    ? { status: 'Recovered', recoveredAt: new Date().toISOString() }
+                    : { status: 'Open', recoveryNote: '', recoveryRequestedAt: null };
+                await updateDoc(getPublicDoc('lost_found_items', itemId), payload);
+                showToast(newStatus === 'Recovered' ? 'Recovery approved & logged!' : 'Item reopened.', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to update item status.', 'error');
+            }
+        };
+
+        window.loadSampleData = async function() {
+            if (!currentUser || !db) {
+                showToast('Waiting for database connection...', 'error');
+                return;
+            }
+            try {
+                showToast('Populating sample campus data...', 'info');
+                const now = Date.now();
+                const dayMs = 86400000;
+                const todayStr = new Date().toISOString().split('T')[0];
+                const yesterdayStr = new Date(now - dayMs).toISOString().split('T')[0];
+                const twoDaysAgoStr = new Date(now - 2 * dayMs).toISOString().split('T')[0];
+
+                const sampleAnnouncements = [
+                    { title: 'Fall Semester Final Exam Timetable Published', category: 'Academic', author: 'Registrar Office', content: 'The final examination schedule for all undergraduate and graduate departments is now available. Please verify your room assignments.', createdAt: now - 3600000 },
+                    { title: 'Annual Robotics & AI Innovation Expo', category: 'Event', author: 'Student Council', content: 'Join us this Friday at the Main Auditorium for live robotics demos, keynote speakers, and project showcases.', createdAt: now - 7200000 },
+                    { title: 'Scheduled Campus Wi-Fi Maintenance Tonight', category: 'Urgent', author: 'IT Services', content: 'Core network routers in the North Wing will undergo a firmware upgrade between 11:00 PM and 1:00 AM.', createdAt: now - 1800000 }
+                ];
+
+                const sampleCourses = [
+                    { code: 'CS-301', name: 'Data Structures & Algorithms', instructor: 'Dr. Elena Rostova', room: 'Tech Hall 204', schedule: 'Mon, Wed • 10:00 AM - 11:30 AM', createdAt: now - 5000000 },
+                    { code: 'EE-210', name: 'Digital Logic & Microprocessors', instructor: 'Prof. Marcus Vance', room: 'Eng Lab 102', schedule: 'Tue, Thu • 01:00 PM - 02:30 PM', createdAt: now - 4000000 },
+                    { code: 'MATH-204', name: 'Linear Algebra & Probability', instructor: 'Dr. Priya Nair', room: 'Science Block B1', schedule: 'Mon, Wed, Fri • 09:00 AM - 10:00 AM', createdAt: now - 3000000 }
+                ];
+
+                const sampleStudents = [
+                    { name: 'Aarav Sharma', studentId: 'STU-2026-001', department: 'Computer Science', email: 'aarav.s@campus.edu', status: 'Present', createdAt: now - 6000000 },
+                    { name: 'Sophia Chen', studentId: 'STU-2026-002', department: 'Electrical Engineering', email: 'sophia.c@campus.edu', status: 'Present', createdAt: now - 5500000 },
+                    { name: 'Liam O\'Connor', studentId: 'STU-2026-003', department: 'Data Science', email: 'liam.o@campus.edu', status: 'Absent', createdAt: now - 5200000 },
+                    { name: 'Zoya Khan', studentId: 'STU-2026-004', department: 'Computer Science', email: 'zoya.k@campus.edu', status: 'Present', createdAt: now - 4800000 }
+                ];
+
+                const sampleTickets = [
+                    { room: 'Tech Hall 204', category: 'Electrical & AV', description: 'Ceiling projector HDMI input flickers intermittently during lectures.', status: 'Open', createdAt: now - 2400000 },
+                    { room: 'Library 2nd Floor', category: 'IT & Network', description: 'Wi-Fi access point near quiet study zone is dropping connections.', status: 'In Progress', createdAt: now - 8600000 },
+                    { room: 'Science Block B1', category: 'Facility & Maintenance', description: 'Air conditioning unit thermostat calibrated and repaired.', status: 'Resolved', createdAt: now - 15000000 }
+                ];
+
+                const sampleLFItems = [
+                    {
+                        reportId: 'LF-2026-4821', type: 'Lost', title: 'Space Gray AirPods Pro (Gen 2)', category: 'Electronics',
+                        date: todayStr, location: 'Main Library', description: 'Left on the 3rd floor silent study desk near window. Has a small blue silicone case.',
+                        reporterName: 'Aarav Sharma', reporterContact: 'aarav.s@campus.edu | +91-98100-11223',
+                        photoUrl: 'https://placehold.co/600x400/e0e7ff/3730a3?text=AirPods+Pro',
+                        status: 'Open', createdAt: now - 7200000
+                    },
+                    {
+                        reportId: 'LF-2026-3910', type: 'Found', title: 'University Student ID Card & Lanyard', category: 'ID & Documents',
+                        date: yesterdayStr, location: 'Cafeteria', description: 'Found near the coffee counter on a navy blue engineering lanyard.',
+                        reporterName: 'Sophia Chen', reporterContact: 'sophia.c@campus.edu | +91-98100-44556',
+                        photoUrl: 'https://placehold.co/600x400/d1fae5/065f46?text=Student+ID+Card',
+                        status: 'Pending Approval', recoveryNote: 'Verified student ID photo and handed over at Student Affairs desk.',
+                        recoveryRequestedAt: now - 1800000, createdAt: now - dayMs
+                    },
+                    {
+                        reportId: 'LF-2026-2745', type: 'Found', title: 'Silver Dell XPS 13 Charger', category: 'Electronics',
+                        date: twoDaysAgoStr, location: 'Engineering Block', description: 'USB-C 65W charger left plugged into Room 204 podium.',
+                        reporterName: 'Prof. Marcus Vance', reporterContact: 'm.vance@campus.edu',
+                        photoUrl: 'https://placehold.co/600x400/e0f2fe/0369a1?text=USB-C+Charger',
+                        status: 'Recovered', recoveryNote: 'Owner confirmed serial sticker and collected from faculty office.',
+                        createdAt: now - 2 * dayMs, recoveredAt: new Date(now - 3600000 * 14).toISOString()
+                    },
+                    {
+                        reportId: 'LF-2026-1589', type: 'Lost', title: 'Black North Face Backpack', category: 'Bags & Books',
+                        date: twoDaysAgoStr, location: 'Sports Complex', description: 'Contains calculus textbook and stainless steel water bottle.',
+                        reporterName: 'Zoya Khan', reporterContact: 'zoya.k@campus.edu',
+                        photoUrl: 'https://placehold.co/600x400/fef3c7/92400e?text=Black+Backpack',
+                        status: 'Recovered', recoveryNote: 'Found in locker room B and returned to Zoya.',
+                        createdAt: now - 2.5 * dayMs, recoveredAt: new Date(now - 1.5 * dayMs).toISOString()
+                    }
+                ];
+
+                const sampleRequests = [
+                    {
+                        reportId: 'LF-2026-4821', itemTitle: 'Space Gray AirPods Pro (Gen 2)',
+                        requesterName: 'Kabir Mehta', campusId: 'STU-2026-112',
+                        message: 'I found AirPods in a blue silicone case on the 3rd floor library desk around 2 PM!',
+                        requesterContact: 'kabir.m@campus.edu | +91-98220-99887',
+                        status: 'Pending', createdAt: now - 3600000
+                    },
+                    {
+                        reportId: 'LF-2026-3910', itemTitle: 'University Student ID Card & Lanyard',
+                        requesterName: 'Liam O\'Connor', campusId: 'STU-2026-003',
+                        message: 'That is my ID card (Data Science dept, expires 2027).',
+                        requesterContact: 'liam.o@campus.edu',
+                        status: 'Approved', createdAt: now - 14400000
+                    }
+                ];
+
+                await Promise.all([
+                    ...sampleAnnouncements.map(item => addDoc(getPublicCol('announcements'), item)),
+                    ...sampleCourses.map(item => addDoc(getPublicCol('courses'), item)),
+                    ...sampleStudents.map(item => addDoc(getPublicCol('students'), item)),
+                    ...sampleTickets.map(item => addDoc(getPublicCol('tickets'), item)),
+                    ...sampleLFItems.map(item => addDoc(getPublicCol('lost_found_items'), item)),
+                    ...sampleRequests.map(item => addDoc(getPublicCol('contact_requests'), item))
+                ]);
+
+                showToast('Sample campus data loaded successfully!');
+            } catch (err) {
+                console.error('Sample data error:', err);
+                showToast('Error loading sample data.', 'error');
+            }
+        };
+
+        // ==========================================
+        // 6. FORM SUBMISSION HANDLERS
+        // ==========================================
+        document.getElementById('form-announcement').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || !db) return;
+            const title = document.getElementById('ann-title').value.trim();
+            const category = document.getElementById('ann-category').value;
+            const author = document.getElementById('ann-author').value.trim();
+            const content = document.getElementById('ann-content').value.trim();
+
+            try {
+                await addDoc(getPublicCol('announcements'), { title, category, author, content, createdAt: Date.now() });
+                e.target.reset();
+                showToast('Announcement published!');
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to publish announcement.', 'error');
+            }
+        });
+
+        document.getElementById('form-course').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || !db) return;
+            const code = document.getElementById('course-code').value.trim();
+            const name = document.getElementById('course-name').value.trim();
+            const instructor = document.getElementById('course-instructor').value.trim();
+            const room = document.getElementById('course-room').value.trim();
+            const schedule = document.getElementById('course-schedule').value.trim();
+
+            try {
+                await addDoc(getPublicCol('courses'), { code, name, instructor, room, schedule, createdAt: Date.now() });
+                e.target.reset();
+                showToast(`Course ${code} added to timetable!`);
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to add course.', 'error');
+            }
+        });
+
+        document.getElementById('form-student').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || !db) return;
+            const name = document.getElementById('student-name').value.trim();
+            const studentId = document.getElementById('student-id').value.trim();
+            const department = document.getElementById('student-dept').value.trim();
+            const email = document.getElementById('student-email').value.trim();
+
+            try {
+                await addDoc(getPublicCol('students'), { name, studentId, department, email, status: 'Present', createdAt: Date.now() });
+                e.target.reset();
+                showToast(`Student ${name} enrolled!`);
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to enroll student.', 'error');
+            }
+        });
+
+        document.getElementById('form-ticket').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || !db) return;
+            const room = document.getElementById('ticket-room').value.trim();
+            const category = document.getElementById('ticket-category').value;
+            const description = document.getElementById('ticket-desc').value.trim();
+
+            try {
+                await addDoc(getPublicCol('tickets'), { room, category, description, status: 'Open', createdAt: Date.now() });
+                e.target.reset();
+                showToast('Helpdesk ticket submitted!');
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to submit ticket.', 'error');
+            }
+        });
+
+        // Lost & Found Report Form
+        document.getElementById('form-lostfound').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || !db) return;
+            const reportId = generateReportId();
+            const payload = {
+                reportId,
+                type: document.getElementById('lf-type').value,
+                title: document.getElementById('lf-title').value.trim(),
+                category: document.getElementById('lf-category').value,
+                date: document.getElementById('lf-date').value,
+                location: document.getElementById('lf-location').value.trim(),
+                description: document.getElementById('lf-description').value.trim(),
+                reporterName: document.getElementById('lf-reporter-name').value.trim(),
+                reporterContact: document.getElementById('lf-reporter-contact').value.trim(),
+                photoUrl: state.lfUploadedPhotoDataUrl || document.getElementById('lf-photo-url').value.trim() || '',
+                status: 'Open',
+                createdAt: Date.now()
+            };
+
+            try {
+                await addDoc(getPublicCol('lost_found_items'), payload);
+                e.target.reset();
+                state.lfUploadedPhotoDataUrl = '';
+                updateLFPhotoPreview('');
+                showToast(`Report ${reportId} submitted successfully!`);
+                window.switchLFSubTab('browse');
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to submit Lost & Found report.', 'error');
+            }
+        });
+
+        // Contact Request Form
+        document.getElementById('form-contact-request').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || !db) return;
+            const payload = {
+                itemId: document.getElementById('cr-item-id').value,
+                reportId: document.getElementById('cr-report-id').value,
+                itemTitle: document.getElementById('cr-item-title').value,
+                requesterName: document.getElementById('cr-name').value.trim(),
+                campusId: document.getElementById('cr-campus-id').value.trim(),
+                message: document.getElementById('cr-message').value.trim(),
+                requesterContact: document.getElementById('cr-contact').value.trim(),
+                status: 'Pending',
+                createdAt: Date.now()
+            };
+
+            try {
+                await addDoc(getPublicCol('contact_requests'), payload);
+                e.target.reset();
+                window.closeModal('modal-contact-request');
+                showToast('Secure contact request sent!');
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to send contact request.', 'error');
+            }
+        });
+
+        // Mark Recovered Form
+        document.getElementById('form-mark-recovered').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || !db) return;
+            const itemId = document.getElementById('mr-item-id').value;
+            const note = document.getElementById('mr-note').value.trim();
+
+            try {
+                await updateDoc(getPublicDoc('lost_found_items', itemId), {
+                    status: 'Pending Approval',
+                    recoveryNote: note,
+                    recoveryRequestedAt: Date.now()
+                });
+                e.target.reset();
+                window.closeModal('modal-mark-recovered');
+                showToast('Submitted for Admin Approval!', 'info');
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to submit recovery.', 'error');
+            }
+        });
+
+        // ==========================================
+        // 7. FIREBASE INITIALIZATION & REAL-TIME SYNC
+        // ==========================================
+        function attachRealtimeListeners() {
+            const collections = [
+                { name: 'announcements', render: renderAnnouncements },
+                { name: 'courses', render: renderCourses },
+                { name: 'students', render: window.renderStudents },
+                { name: 'tickets', render: renderTickets },
+                { name: 'lost_found_items', render: () => { window.renderLostFoundItems(); window.renderAdminQueue(); window.renderLFAnalytics(); } },
+                { name: 'contact_requests', render: () => { window.renderLFRequests(); window.renderAdminQueue(); window.renderLostFoundItems(); } }
+            ];
+
+            let initialSyncSet = new Set();
+
+            collections.forEach(({ name, render }) => {
+                onSnapshot(
+                    getPublicCol(name),
+                    (snapshot) => {
+                        state[name] = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                        initialSyncSet.add(name);
+                        state.syncedCollections = initialSyncSet.size;
+
+                        render();
+                        renderDashboard();
+                        updateEmptyBannerVisibility();
+
+                        if (state.syncedCollections >= 6) {
+                            updateSyncBadge('live', 'Live Synced');
+                        }
+                    },
+                    (error) => {
+                        console.error(`Firestore sync error on ${name}:`, error);
+                        updateSyncBadge('error', 'Sync Error');
+                        showToast(`Database sync error (${name}).`, 'error');
+                    }
+                );
+            });
+        }
+
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    updateSyncBadge('error', 'No DB Config');
+                    document.getElementById('user-id-display').textContent = 'Config missing';
+                    return;
+                }
+
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Authenticate FIRST before attaching any Firestore listeners
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        document.getElementById('user-id-display').textContent = user.uid;
+                        attachRealtimeListeners();
+                    }
+                });
+            } catch (err) {
+                console.error('Firebase initialization failed:', err);
+                updateSyncBadge('error', 'Connection Failed');
+                showToast('Could not connect to backend database.', 'error');
+            }
+        }
+
+        // Start application
+        initFirebase();
+    </script>
+</body>
+</html>
